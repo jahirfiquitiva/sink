@@ -28,21 +28,40 @@
     "no_more": "Não há mais links",
     "load_failed": "Falha ao carregar links,",
     "download_qr_code": "Descarregar código QR",
+    "copy_short_link": "Copiar ligação curta",
+    "open_target_url": "Abrir URL de destino",
+    "more_actions": "Mais ações",
     "change_qr_color": "Alterar cor do código QR",
     "qr": {
       "text_alternative": "Código QR para {url}"
     },
     "expired": "Expirado",
     "unsafe": "Link não seguro",
+    "owner": {
+      "unassigned": "Não atribuído",
+      "reassign": "Reatribuir Proprietário",
+      "reassign_description": "Atribua este link a outro proprietário ou deixe em branco para o tornar não atribuído.",
+      "email_label": "E-mail do proprietário",
+      "email_placeholder": "owner{'@'}example.com",
+      "clear": "Remover atribuição",
+      "reassign_success": "Proprietário atualizado",
+      "reassign_failed": "Falha ao atualizar o proprietário"
+    },
     "filters": {
       "aria_label": "Filtros de links",
       "status_label": "Estado",
       "active": "Ativos",
       "expired": "Expirados",
+      "domain_label": "Domínio",
+      "all_domains": "Todos os domínios",
       "tag_label": "Etiqueta",
       "all_tags": "Todas as etiquetas",
       "tags_loading": "A carregar etiquetas…",
-      "tags_failed": "Falha ao carregar as etiquetas."
+      "tags_failed": "Falha ao carregar as etiquetas.",
+      "owner_label": "Proprietário",
+      "all_owners": "Todos os proprietários",
+      "owners_loading": "A carregar proprietários…",
+      "owners_failed": "Falha ao carregar os proprietários."
     },
     "stats": {
       "retry": "Tentar novamente as estatísticas de {slug}",
@@ -57,6 +76,9 @@
       "url_invalid": "O formato do URL é inválido. Introduza um URL completo, como https://example.com.",
       "url_too_long": "O URL tem {length} caracteres, mas o limite é {max}.",
       "slug": "Slug",
+      "domain_label": "Domínio",
+      "domain_description": "Restrinja esta ligação curta a um único domínio ou deixe-a ativa em todos os domínios.",
+      "domain_all": "Todos os domínios",
       "comment": "Comentário",
       "tags": "Etiquetas",
       "tags_description": "Até 10 etiquetas, com 32 caracteres cada.",
@@ -75,6 +97,8 @@
       "google_play": "URL do Google Play",
       "app_store": "URL da App Store",
       "link_settings": "Definições do link",
+      "following_global": "Predefinição global",
+      "overriding_global": "Substituído",
       "redirect_with_query_label": "Redirecionar com parâmetros de consulta",
       "redirect_with_query_description": "Anexar parâmetros de consulta do link curto ao URL de destino. Substitui a definição global.",
       "cloaking_label": "Ativar ocultação de link",
@@ -84,7 +108,10 @@
       "password_label": "Proteção por palavra-passe",
       "password_description": "Exigir uma palavra-passe para aceder a este link curto.",
       "password_placeholder": "Deixa vazio para desativar",
+      "clear_password": "Limpar palavra-passe",
       "og_settings": "Definições OpenGraph",
+      "disable_og_label": "Pré-visualização Social (OpenGraph)",
+      "disable_og_description": "Controla se as aplicações sociais podem obter cartões e imagens de pré-visualização. Substitui a definição global.",
       "og_title": "Título",
       "og_title_placeholder": "Deixa vazio para usar o nome do host do URL",
       "og_description": "Descrição",
@@ -141,6 +168,7 @@
       "delete": {
         "title": "Eliminar {slug}?",
         "description": "O link será eliminado permanentemente. Esta ação não pode ser anulada.",
+        "delete_assets": "Eliminar também as imagens R2 carregadas para este link",
         "action": "Eliminar link"
       }
     },
