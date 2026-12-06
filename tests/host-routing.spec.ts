@@ -1,5 +1,5 @@
 import { env } from 'cloudflare:workers'
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { deleteStoredLink, deleteStoredLinks, fetch, fetchWithAuth, postJson, setLinkStoreD1Mode } from './utils'
 
 // `resolveHostSurface` compares against the host of NUXT_PUBLIC_DASHBOARD_URL, so these two
@@ -9,16 +9,21 @@ const LINKS_ORIGIN = 'http://localhost'
 
 const createdSlugs: string[] = []
 
+function setDashboardHost(dashboardURL: string) {
+  env.NUXT_PUBLIC_DASHBOARD_URL = dashboardURL
+  env.NUXT_PUBLIC_DOMAINS = dashboardURL ? new URL(LINKS_ORIGIN).host : ''
+}
+
 beforeAll(async () => {
   await setLinkStoreD1Mode()
 })
 
 afterEach(() => {
-  env.NUXT_PUBLIC_DASHBOARD_URL = ''
+  setDashboardHost('')
 })
 
 afterAll(async () => {
-  env.NUXT_PUBLIC_DASHBOARD_URL = ''
+  setDashboardHost('')
   await deleteStoredLinks(createdSlugs.splice(0))
 })
 
@@ -28,12 +33,8 @@ async function createLink(slug: string, url: string, origin?: string): Promise<R
 }
 
 describe('with a dashboard host configured', () => {
-  beforeAll(() => {
-    env.NUXT_PUBLIC_DASHBOARD_URL = DASHBOARD_ORIGIN
-  })
-
-  afterEach(() => {
-    env.NUXT_PUBLIC_DASHBOARD_URL = DASHBOARD_ORIGIN
+  beforeEach(() => {
+    setDashboardHost(DASHBOARD_ORIGIN)
   })
 
   it('serves the dashboard from the root of that host', async () => {
@@ -63,6 +64,31 @@ describe('with a dashboard host configured', () => {
     const onDashboardHost = await fetch('/host-scoped', { redirect: 'manual', origin: DASHBOARD_ORIGIN })
     expect(onDashboardHost.headers.get('location')).toBeNull()
     expect(onDashboardHost.status).not.toBe(301)
+  })
+
+  it('returns short links on the short-link host', async () => {
+    const created = await createLink('shown-on-links-host', 'https://example.com/shown', DASHBOARD_ORIGIN)
+    const { shortLink } = await created.json() as { shortLink: string }
+    expect(shortLink).toBe(`${LINKS_ORIGIN}/shown-on-links-host`)
+  })
+
+  it('answers 404 for paths that are not pages of the host', async () => {
+    for (const [path, origin, status] of [
+      ['/links', DASHBOARD_ORIGIN, 200],
+      ['/unknown/page', DASHBOARD_ORIGIN, 404],
+      ['/missing-slug', DASHBOARD_ORIGIN, 404],
+      ['/', LINKS_ORIGIN, 200],
+      ['/dashboard/links', LINKS_ORIGIN, 404],
+    ] as const) {
+      const response = await fetch(path, { redirect: 'manual', origin })
+      expect(response.status, `${origin}${path}`).toBe(status)
+    }
+  })
+
+  it('fails every request when no domain is configured for short links', async () => {
+    env.NUXT_PUBLIC_DOMAINS = ''
+    const response = await fetch('/', { redirect: 'manual', origin: DASHBOARD_ORIGIN })
+    expect(response.status).toBe(500)
   })
 
   it('serves the API on the dashboard host only', async () => {
@@ -117,12 +143,12 @@ describe('with no dashboard host configured', () => {
   // The slug is reserved for new links, but one created while a dashboard host was configured
   // can still be stored. It must lose to the dashboard rather than shadow it.
   it('disables a stored `dashboard` link instead of resolving it', async () => {
-    env.NUXT_PUBLIC_DASHBOARD_URL = DASHBOARD_ORIGIN
+    setDashboardHost(DASHBOARD_ORIGIN)
     await deleteStoredLink('dashboard')
     const created = await createLink('dashboard', 'https://example.com/reclaimed', DASHBOARD_ORIGIN)
     expect(created.status).toBe(201)
 
-    env.NUXT_PUBLIC_DASHBOARD_URL = ''
+    setDashboardHost('')
 
     for (const path of ['/dashboard', '/dashboard/', '/Dashboard']) {
       const response = await fetch(path, { redirect: 'manual' })

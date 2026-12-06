@@ -3,6 +3,7 @@ import type { Link } from '#shared/schemas/link'
 import type { LinkOwner, LinkSearchItem } from '#shared/types/link'
 import type { ExpectedLinkVersion, LinkFilterOptions, ListLinksOptions, ListLinksResult, SearchLinksOptions } from '../services/link-store/d1'
 import { getRequestHost, getRequestProtocol } from 'h3'
+import { resolveDashboardRoutePrefix, resolveShortLinkHost } from '#shared/utils/host-surface'
 import {
   d1CountLinks,
   d1CreateLink,
@@ -30,8 +31,19 @@ export function normalizeSlug(event: H3Event, slug: string): string {
   return caseSensitive ? slug : slug.toLowerCase()
 }
 
+// Rejects the slug the dashboard prefix takes while no dashboard host is configured. We read
+// the config from the request, so setting a dashboard URL on the Worker frees the slug without
+// a rebuild.
+export function assertSlugNotReserved(event: H3Event, slug: string): void {
+  const prefix = resolveDashboardRoutePrefix(useRuntimeConfig(event).public.dashboardURL)
+  if (prefix && slug.toLowerCase() === prefix.slice(1))
+    throw createError({ status: 400, statusText: 'slug is reserved' })
+}
+
 export function buildShortLink(event: H3Event, slug: string, domain?: string): string {
-  return `${getRequestProtocol(event)}://${domain || getRequestHost(event)}/${slug}`
+  const { dashboardURL, domains } = useRuntimeConfig(event).public
+  const host = resolveShortLinkHost(domain, getRequestHost(event), { dashboardURL, domains })
+  return `${getRequestProtocol(event)}://${host}/${slug}`
 }
 
 async function writeThroughCache(event: H3Event, link: Link, effectiveExpiresAt?: number | null): Promise<void> {
